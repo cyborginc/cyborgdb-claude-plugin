@@ -52,7 +52,7 @@ For any non-trivial config (especially storage backend), **fetch the matching qu
 
 ## Version-specific gotchas
 
-- **v0.17.1+ / v0.18:** No API key required — the service starts in free-tier mode (1M items per index) with `CYBORGDB_API_KEY` unset. Storage backends: `disk` (default), `s3`. Disk data dir is `/app/cyborgdb_data` inside the container, `~/.cyborgdb/data` for the pip-installed service.
+- **v0.17 / v0.18:** No API key required — the service starts in free-tier mode (1M items per index) with `CYBORGDB_API_KEY` unset. Storage backends: `disk` (default), `s3`. Disk data dir is `/app/cyborgdb_data` inside the container, `~/.cyborgdb/data` for the pip-installed service.
 - **Older releases:** required `CYBORGDB_API_KEY` at startup — if the service exits complaining about a missing key, the user is on a pre-key-removal build; recommend upgrading rather than configuring a key. Pre-v0.17 also used older backend names (`standalone`, `postgres`, `redis`) and `CYBORGDB_CONNECTION_STRING` — fetch that version's quickstart instead of using the commands below.
 
 ## Before you start
@@ -63,7 +63,7 @@ For any non-trivial config (especially storage backend), **fetch the matching qu
 
 ## Steps (Docker — default)
 
-Default to a specific minor tag if the user gave one (e.g. `:v0.18.0`); otherwise pull `:latest`.
+Default to a specific minor tag if the user gave one (e.g. `:0.18.0`); otherwise pull `:latest`.
 
 1. **Pull:**
    ```bash
@@ -113,8 +113,6 @@ Same REST API, same env vars. Disk data lives at `~/.cyborgdb/data` by default.
 2. **Install:**
    ```bash
    pip install cyborgdb-service
-   # Optional managed embeddings:
-   # pip install cyborgdb-service[embeddings]
    ```
 3. **Run:**
    ```bash
