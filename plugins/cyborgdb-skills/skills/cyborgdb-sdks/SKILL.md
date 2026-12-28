@@ -64,7 +64,7 @@ For any non-trivial code, **fetch the matching page** for the user's version and
 ## Version-specific gotchas
 
 - **v0.18:** `load_sample_dataset` / `loadSampleDataset` / `LoadSampleDataset` ships in all three SDKs — prefer it for demos so queries are never empty. Full-text/hybrid (BM25) query knobs exist on `query`. `create_index` accepts exactly one of `index_key` or `kms_name`.
-- **v0.17:** Optional knobs (`metric`, `dimension`, `embedding_model`, `storage_precision`, `kms_name`) are flat keyword args on `create_index`. No sample-dataset helper. `upsert` may trigger background training once `num_vectors > n_lists * RETRAIN_THRESHOLD` (default 10,000) — response carries `training_triggered`.
+- **v0.17:** Optional knobs (`metric`, `dimension`, `embedding_model`, `storage_precision`, `kms_name`) are flat keyword args on `create_index`. No sample-dataset helper. `upsert` may trigger background training once the index holds 65,536 vectors — response carries `training_triggered`.
 - **v0.16 and earlier:** the polymorphic `index_config` argument and `IndexIVFFlat` / `IndexIVFPQ` / `IndexIVFSQ` constructors exist. **Do not use the v0.18 calls below verbatim on older versions — fetch their quickstart.**
 
 ## Before you scaffold
@@ -405,5 +405,5 @@ Full guide (tuning table for `alpha`/`rrf_k`/`window_mult`, error reference): `h
 ## Pointers for follow-up questions
 
 - **Batched queries.** Pass a list of vectors instead of one; results come back nested (one list per query).
-- **Automatic embeddings.** Create the index with `embedding_model="all-MiniLM-L6-v2"` (any HuggingFace model), upsert `contents` only, query with `query_contents` instead of `query_vectors`. Requires the Docker service or `pip install cyborgdb-service[embeddings]`.
+- **Automatic embeddings.** Create the index with `embedding_model="all-MiniLM-L6-v2"` (or another supported model; an unsupported name returns a 400 that lists them), upsert `contents` only, query with `query_contents` instead of `query_vectors`. Works on both the Docker and pip-installed service with no extra package.
 - **REST API directly** (no SDK): `POST /v1/indexes/create`, `POST /v1/vectors/upsert`, `POST /v1/vectors/query`, `POST /v1/vectors/query_metadata`, with `X-API-Key` header when auth is on. Reference: `https://docs.cyborg.co/versions/latest/service/rest-api/`

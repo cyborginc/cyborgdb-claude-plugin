@@ -69,7 +69,7 @@ Decisions to make with the user before running (all are **fixed at index creatio
 - **Full-text search:** if they want BM25 over metadata fields, set `text_fields = ["title", "body"]` (optional `bm25_k1`, `bm25_b`).
 - **Metadata indexing policy:** optional `[destination.metadata_schema]` with per-field `{ filterable = ..., pattern = ..., full_text = ... }`; unlisted fields are filterable by default.
 - **Storage precision:** `storage_precision` defaults to `float32`. `float16` halves storage with small recall loss; TurboQuant tiers `tq12` / `tq8` / `tq6` / `tq4` compress further (`tq4` is ~8× smaller than `float32` at ~94% recall@100).
-- **Embedding model:** optional `embedding_model = "<HuggingFace model>"` if they want the index to auto-embed new content after migration (upsert `contents` / query with `query_contents`). The migrated vectors themselves come from the source unchanged — this only affects data added later, but like everything else here it can only be set now.
+- **Embedding model:** optional `embedding_model = "all-MiniLM-L6-v2"` (or another model the service supports) if they want the index to auto-embed new content after migration (upsert `contents` / query with `query_contents`). The migrated vectors themselves come from the source unchanged — this only affects data added later, but like everything else here it can only be set now.
 - Dimension and distance metric are read from the source automatically — don't ask for them.
 
 **Migrating into an existing index** instead: set `create_index = false` and supply exactly one of `index_key` (hex), `key_file`, or `kms_name`. The tool validates that source and destination dimensions match and exits 1 if not.
@@ -99,8 +99,9 @@ Progress goes to stderr; a log lands at `./cyborgdb-migrate.log` (override with 
 
   ```bash
   mkdir -p ~/.cyborgdb/keys
-  (umask 077; grep -m1 "Generated encryption key (hex):" migrate-stderr.log | awk '{print $NF}' > ~/.cyborgdb/keys/<index_name>.key)
-  rm migrate-stderr.log   # safe mid-run: the process keeps its open handle
+  # The key can wrap onto the line after the label, so match the 64 hex digits.
+  (umask 077; grep -A1 -m1 "Generated encryption key (hex):" migrate-stderr.log | grep -Eo '[0-9a-f]{64}' > ~/.cyborgdb/keys/<index_name>.key)
+  [ "$(wc -c < ~/.cyborgdb/keys/<index_name>.key)" -eq 65 ] && rm migrate-stderr.log   # safe mid-run: the process keeps its open handle
   ```
 
   Hand the key to the user and tell them two things: it's saved at `~/.cyborgdb/keys/<index_name>.key` (owner-only permissions, outside any git repo) as a local recovery copy, and they should still store it in a secrets manager — the file dies with this machine. Monitor `./cyborgdb-migrate.log` for the rest of the run. Future runs into the same index can set `create_index = false` and point `key_file` straight at this path.
